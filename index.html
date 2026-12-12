@@ -64,6 +64,7 @@
   <div class="reveal" id="rev">
     <div class="verdict" id="verdict"></div>
     <div id="result"></div>
+    <div id="crowd" style="margin-top:10px;font-size:13px"></div>
     <div style="margin-top:10px;font-size:13px">AI の読み（15分の数字から）: <span id="aiTxt"></span></div>
     <div class="bar"><div id="aiBar"></div></div>
     <div class="sub" style="display:flex;justify-content:space-between"><span>青</span><span>赤</span></div>
@@ -77,11 +78,15 @@
 <footer>
   プロ選手のアカウントや、KR・EUW のチャレンジャー・グランドマスター帯のランク戦から出題しています。AI の予想は約 2 万 2 千試合分のデータから作ったもので、15:00 時点の勝敗を 73% 当てます。<br>
   出題するのは、その AI でも五分五分に近い試合だけです。<br>
+  「みんなの答え」と利用の数を数えるため、ブラウザに作った匿名の番号と答えだけを送ります（名前や IP アドレスは保存しません）。<br>
   This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 </footer>
 <script>
 const ROLE = {TOP:"トップ",JUNGLE:"ジャングル",MIDDLE:"ミッド",BOTTOM:"ボット",UTILITY:"サポート","":"?"};
 const DRAKE = {FIRE_DRAGON:"インファーナル",EARTH_DRAGON:"マウンテン",WATER_DRAGON:"オーシャン",AIR_DRAGON:"クラウド",HEXTECH_DRAGON:"ヘクステック",CHEMTECH_DRAGON:"ケムテック",ELDER_DRAGON:"エルダー",BARON_NASHOR:"バロン",INHIBITOR:"インヒビター",RIFTHERALD:"ヘラルド",HORDE:"ヴォイドグラブ",ATAKHAN:"アタカン"};
+const API = "https://lol15-api.lol-daily-api.workers.dev";  // 答えを集める API（Cloudflare Workers）。空なら送らない
+const VID = localStorage.getItem("lol15vid") || (() => { const a = new Uint8Array(12); crypto.getRandomValues(a); const v = [...a].map(x => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("lol15vid", v); return v; })();
+const post = (path, body) => API ? fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null) : Promise.resolve(null);
 const START = Date.UTC(2026,11,12,15,0,0);  // 2026-12-13 0:00 日本時間 = #1
 let P = [], cur = null, mode = "daily", ddv = "15.1.1", JA = {};
 const $ = id => document.getElementById(id);
@@ -118,6 +123,11 @@ function reveal(pick, record) {
   $("aiBar").style.width = pb + "%";
   $("tl").innerHTML = p.after.length ? "15分の後:<br>" + p.after.map(e => `${e[0].toFixed(0)}分 <span class="${e[1] === 100 ? "bl" : "rd"}">${e[1] === 100 ? "青" : "赤"}</span> が ${DRAKE[e[2]] || e[2]}`).join("<br>") : "";
   $("rev").style.display = "block"; $("next").style.display = mode === "free" ? "inline-block" : "none";
+  $("crowd").textContent = "";
+  const showCrowd = c => { if (!c || c.b === undefined) return; const n = c.b + c.r; if (!n) return;
+    const pb2 = Math.round(100 * c.b / n); $("crowd").innerHTML = `みんなの答え（${n}人）: <span style="color:var(--blue)">青 ${pb2}%</span> ・ <span style="color:var(--red)">赤 ${100 - pb2}%</span>`; };
+  if (record) post("/vote", { vid: VID, pid: p.id, pick, ok, mode }).then(showCrowd);
+  else if (API) fetch(API + "/votes?pid=" + p.id).then(r => r.json()).then(showCrowd).catch(() => {});
   const s = S();
   if (record) {
     if (mode === "daily") s.days[dayNo()] = { pick, ok, aiOk };
@@ -143,8 +153,8 @@ function stats() {
   $("sStreak").textContent = streak();
   $("sAI").textContent = v.length ? v.filter(x => x.ok && !x.aiOk).length : "–";
 }
-function daily() { mode = "daily"; $("tDaily").classList.add("on"); $("tFree").classList.remove("on"); const n = dayNo(); show(P[((n - 1) % P.length + P.length) % P.length], `#${n}（日本時間 0時に入れ替わります）`); }
-function free() { mode = "free"; $("tFree").classList.add("on"); $("tDaily").classList.remove("on"); const s = S(); show(P[Math.floor(Math.random() * P.length)], `練習（${s.free.ok}/${s.free.n} 正解）`); }
+function daily() { mode = "daily"; post("/hit", { vid: VID, mode: "daily" }); $("tDaily").classList.add("on"); $("tFree").classList.remove("on"); const n = dayNo(); show(P[((n - 1) % P.length + P.length) % P.length], `#${n}（日本時間 0時に入れ替わります）`); }
+function free() { mode = "free"; post("/hit", { vid: VID, mode: "free" }); $("tFree").classList.add("on"); $("tDaily").classList.remove("on"); const s = S(); show(P[Math.floor(Math.random() * P.length)], `練習（${s.free.ok}/${s.free.n} 正解）`); }
 $("pickB").onclick = () => reveal("b", true); $("pickR").onclick = () => reveal("r", true);
 $("tDaily").onclick = daily; $("tFree").onclick = free; $("next").onclick = free;
 Promise.all([fetch("puzzles.json").then(r => r.json()), fetch("https://ddragon.leagueoflegends.com/api/versions.json").then(r => r.json()).catch(() => [ddv])])
