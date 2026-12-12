@@ -13,6 +13,7 @@
   .sub { color:var(--sub); font-size:13px; }
   main { max-width:880px; margin:0 auto; padding:8px 16px 40px; }
   .tabs button { background:none; border:1px solid var(--line); color:var(--sub); padding:6px 12px; border-radius:16px; cursor:pointer; margin-left:4px; }
+  .tabs select { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:16px; padding:5px 8px; margin-right:4px; }
   .tabs button.on { color:var(--text); border-color:var(--text); }
   .teams { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
   .team { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
@@ -51,94 +52,168 @@
 </head>
 <body>
 <header>
-  <div><h1>15分の局面 — どっちが勝つ？</h1><div class="sub" id="label"></div></div>
-  <div class="tabs"><button id="tDaily" class="on">今日の1問</button><button id="tFree">練習</button></div>
+  <div><h1 data-t="title"></h1><div class="sub" id="label"></div></div>
+  <div class="tabs"><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="ko">한국어</option><option value="zh">简体中文</option></select><button id="tDaily" class="on" data-t="daily"></button><button id="tFree" data-t="free"></button></div>
 </header>
 <main>
   <div class="teams">
-    <div class="team blue"><h2><span>青チーム</span><span id="bGold"></span></h2><div id="bP"></div><div class="tot" id="bT"></div><div class="drakes" id="bD"></div></div>
-    <div class="team red"><h2><span>赤チーム</span><span id="rGold"></span></h2><div id="rP"></div><div class="tot" id="rT"></div><div class="drakes" id="rD"></div></div>
+    <div class="team blue"><h2><span data-t="blueTeam"></span><span id="bGold"></span></h2><div id="bP"></div><div class="tot" id="bT"></div><div class="drakes" id="bD"></div></div>
+    <div class="team red"><h2><span data-t="redTeam"></span><span id="rGold"></span></h2><div id="rP"></div><div class="tot" id="rT"></div><div class="drakes" id="rD"></div></div>
   </div>
-  <div class="ask">この試合、勝ったのはどっち？<div class="sub" style="margin-top:4px">プロ選手・上位帯プレイヤーのランク戦 / 15:00 時点</div></div>
-  <div class="btns"><button class="b" id="pickB">青が勝つ</button><button class="r" id="pickR">赤が勝つ</button></div>
+  <div class="ask"><span data-t="ask"></span><div class="sub" style="margin-top:4px" data-t="askSub"></div></div>
+  <div class="btns"><button class="b" id="pickB" data-t="pickB"></button><button class="r" id="pickR" data-t="pickR"></button></div>
   <div class="reveal" id="rev">
     <div class="verdict" id="verdict"></div>
     <div id="result"></div>
     <div id="crowd" style="margin-top:10px;font-size:13px"></div>
-    <div style="margin-top:10px;font-size:13px">AI の読み（15分の数字から）: <span id="aiTxt"></span></div>
+    <div style="margin-top:10px;font-size:13px" id="aiTxt"></div>
     <div class="bar"><div id="aiBar"></div></div>
-    <div class="sub" style="display:flex;justify-content:space-between"><span>青</span><span>赤</span></div>
+    <div class="sub" style="display:flex;justify-content:space-between"><span data-t="blue"></span><span data-t="red"></span></div>
     <div class="timeline" id="tl"></div>
-    <div class="row"><button id="share">結果をコピー</button><button id="next" style="display:none">次の問題</button></div>
+    <div class="row"><button id="share" data-t="share"></button><button id="next" style="display:none" data-t="next"></button></div>
   </div>
   <div class="stats">
-    <div><b id="sPlayed">0</b>解いた日</div><div><b id="sRate">–</b>正解率</div><div><b id="sStreak">0</b>連続正解</div><div><b id="sAI">–</b>AI に勝った日</div>
+    <div><b id="sPlayed">0</b><span data-t="sPlayed"></span></div><div><b id="sRate">–</b><span data-t="sRate"></span></div><div><b id="sStreak">0</b><span data-t="sStreak"></span></div><div><b id="sAI">–</b><span data-t="sAI"></span></div>
   </div>
 </main>
 <footer>
-  プロ選手のアカウントや、KR・EUW のチャレンジャー・グランドマスター帯のランク戦から出題しています。AI の予想は約 2 万 2 千試合分のデータから作ったもので、15:00 時点の勝敗を 73% 当てます。<br>
-  出題するのは、その AI でも五分五分に近い試合だけです。<br>
-  「みんなの答え」と利用の数を数えるため、ブラウザに作った匿名の番号と答えだけを送ります（名前や IP アドレスは保存しません）。<br>
+  <span data-t="foot"></span><br>
   This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
 </footer>
 <script>
-const ROLE = {TOP:"トップ",JUNGLE:"ジャングル",MIDDLE:"ミッド",BOTTOM:"ボット",UTILITY:"サポート","":"?"};
-const DRAKE = {FIRE_DRAGON:"インファーナル",EARTH_DRAGON:"マウンテン",WATER_DRAGON:"オーシャン",AIR_DRAGON:"クラウド",HEXTECH_DRAGON:"ヘクステック",CHEMTECH_DRAGON:"ケムテック",ELDER_DRAGON:"エルダー",BARON_NASHOR:"バロン",INHIBITOR:"インヒビター",RIFTHERALD:"ヘラルド",HORDE:"ヴォイドグラブ",ATAKHAN:"アタカン"};
+// 言語ごとの文言（ja・en・ko・zh）。チャンピオン名は Riot の公式データの各言語版から取る
+const I18N = {
+ ja: { dd:"ja_JP", title:"15分の局面 — どっちが勝つ？", daily:"今日の1問", free:"練習", blueTeam:"青チーム", redTeam:"赤チーム", blue:"青", red:"赤",
+   ask:"この試合、勝ったのはどっち？", askSub:"プロ選手・上位帯プレイヤーのランク戦 / 15:00 時点", pickB:"青が勝つ", pickR:"赤が勝つ",
+   share:"結果をコピー", copied:"コピーしました", next:"次の問題", sPlayed:"プレイ日数", sRate:"正解率", sStreak:"連続正解", sAI:"AI に勝った日",
+   gold:"ゴールド", kills:"キル", towers:"タワー", plates:"プレート", drakes:"ドラゴン", grubs:"グラブ", xp:"経験値", drakeList:"獲得ドラゴン: ", sep:"・",
+   label:n => `#${n}　毎日 0 時（日本時間）更新`, freeLabel:(o,n) => `練習モード（${o}/${n} 正解）`,
+   ok:"正解！", ng:"残念、ハズレ", win:w => `${w}チームの勝ち`, mins:m => `（${m}分）`,
+   final:(k,t,d,b) => `最終スコア　キル ${k} ／ タワー ${t} ／ ドラゴン ${d} ／ バロン ${b}`,
+   crowd:(n,b,r) => `みんなの予想（${n}人）　<span style="color:var(--blue)">青 ${b}%</span> ／ <span style="color:var(--red)">赤 ${r}%</span>`,
+   ai:(b,r,hit) => `AI の予想　青 ${b}% ／ 赤 ${r}%　<b>${hit ? "（AI は的中）" : "（AI は外れ）"}</b>`,
+   after:"15分以降の主な展開", ev:(m,t,o,kind) => `${m}分　${t}チームが${o}${kind === "INHIBITOR" ? "を破壊" : "を獲得"}`,
+   role:{TOP:"トップ",JUNGLE:"ジャングル",MIDDLE:"ミッド",BOTTOM:"ボット",UTILITY:"サポート"},
+   obj:{FIRE_DRAGON:"インファーナル・ドラゴン",EARTH_DRAGON:"マウンテン・ドラゴン",WATER_DRAGON:"オーシャン・ドラゴン",AIR_DRAGON:"クラウド・ドラゴン",HEXTECH_DRAGON:"ヘクステック・ドラゴン",CHEMTECH_DRAGON:"ケムテック・ドラゴン",ELDER_DRAGON:"エルダー・ドラゴン",BARON_NASHOR:"バロン",INHIBITOR:"インヒビター",RIFTHERALD:"リフトヘラルド",HORDE:"ヴォイドグラブ",ATAKHAN:"アタカン"},
+   shareTxt:(n,ok,ai,st) => `15分の局面 #${n} ${ok} AI ${ai} 連続 ${st}`, sharePractice:ok => `15分の局面（練習）${ok}`,
+   foot:"プロ選手のアカウントや、KR・EUW のチャレンジャー・グランドマスター帯のランク戦から出題しています。AI の予想は約 2 万 2 千試合分のデータから作ったもので、15:00 時点の勝敗を 73% 当てます。出題するのは、その AI でも五分五分に近い試合だけです。「みんなの予想」と利用の数を数えるため、ブラウザに作った匿名の番号と答えだけを送ります（名前や IP アドレスは保存しません）。" },
+ en: { dd:"en_US", title:"15:00 — Who Won?", daily:"Daily", free:"Practice", blueTeam:"Blue Team", redTeam:"Red Team", blue:"Blue", red:"Red",
+   ask:"Which team won this game?", askSub:"Ranked games from pro players and high-elo accounts / at 15:00", pickB:"Blue wins", pickR:"Red wins",
+   share:"Copy result", copied:"Copied!", next:"Next game", sPlayed:"Days played", sRate:"Accuracy", sStreak:"Streak", sAI:"Days you beat the AI",
+   gold:"Gold", kills:"Kills", towers:"Towers", plates:"Plates", drakes:"Dragons", grubs:"Grubs", xp:"XP", drakeList:"Dragons: ", sep:", ",
+   label:n => `#${n} · New game every day at 00:00 JST`, freeLabel:(o,n) => `Practice (${o}/${n} correct)`,
+   ok:"Correct!", ng:"Not quite", win:w => `${w} Team won`, mins:m => ` (${m} min)`,
+   final:(k,t,d,b) => `Final: Kills ${k} · Towers ${t} · Dragons ${d} · Barons ${b}`,
+   crowd:(n,b,r) => `Players' picks (${n}): <span style="color:var(--blue)">Blue ${b}%</span> · <span style="color:var(--red)">Red ${r}%</span>`,
+   ai:(b,r,hit) => `AI's call: Blue ${b}% · Red ${r}% <b>${hit ? "(AI got it right)" : "(AI got it wrong)"}</b>`,
+   after:"What happened after 15:00", ev:(m,t,o,kind) => `${m} min — ${t} ${kind === "INHIBITOR" ? "destroyed an" : "took"} ${o}`,
+   role:{TOP:"Top",JUNGLE:"Jungle",MIDDLE:"Mid",BOTTOM:"Bot",UTILITY:"Support"},
+   obj:{FIRE_DRAGON:"Infernal Drake",EARTH_DRAGON:"Mountain Drake",WATER_DRAGON:"Ocean Drake",AIR_DRAGON:"Cloud Drake",HEXTECH_DRAGON:"Hextech Drake",CHEMTECH_DRAGON:"Chemtech Drake",ELDER_DRAGON:"Elder Dragon",BARON_NASHOR:"Baron Nashor",INHIBITOR:"Inhibitor",RIFTHERALD:"Rift Herald",HORDE:"Voidgrubs",ATAKHAN:"Atakhan"},
+   shareTxt:(n,ok,ai,st) => `15:00 Who Won? #${n} ${ok} AI ${ai} Streak ${st}`, sharePractice:ok => `15:00 Who Won? (practice) ${ok}`,
+   foot:"Games come from pro players' accounts and Challenger/Grandmaster ranked games on KR and EUW. The AI was built from about 22,000 games and picks the winner from the 15:00 state 73% of the time. We only show games the AI considers close to a coin flip. To count players' picks and visits, the page sends only a random anonymous ID created in your browser and your answer (no names or IP addresses are stored)." },
+ ko: { dd:"ko_KR", title:"15분 — 누가 이겼을까?", daily:"오늘의 문제", free:"연습", blueTeam:"블루팀", redTeam:"레드팀", blue:"블루", red:"레드",
+   ask:"이 게임, 어느 팀이 이겼을까요?", askSub:"프로 선수·상위권 플레이어의 랭크 게임 / 15:00 기준", pickB:"블루 승", pickR:"레드 승",
+   share:"결과 복사", copied:"복사했습니다", next:"다음 문제", sPlayed:"플레이한 날", sRate:"정답률", sStreak:"연속 정답", sAI:"AI를 이긴 날",
+   gold:"골드", kills:"킬", towers:"포탑", plates:"방패", drakes:"드래곤", grubs:"유충", xp:"경험치", drakeList:"처치한 드래곤: ", sep:", ",
+   label:n => `#${n} · 매일 0시(한국·일본 시간) 업데이트`, freeLabel:(o,n) => `연습 모드 (${o}/${n} 정답)`,
+   ok:"정답!", ng:"아쉽네요, 오답", win:w => `${w}팀 승리`, mins:m => ` (${m}분)`,
+   final:(k,t,d,b) => `최종 기록 킬 ${k} · 포탑 ${t} · 드래곤 ${d} · 바론 ${b}`,
+   crowd:(n,b,r) => `다른 플레이어의 선택 (${n}명): <span style="color:var(--blue)">블루 ${b}%</span> · <span style="color:var(--red)">레드 ${r}%</span>`,
+   ai:(b,r,hit) => `AI 예측: 블루 ${b}% · 레드 ${r}% <b>${hit ? "(AI 적중)" : "(AI 실패)"}</b>`,
+   after:"15분 이후 주요 장면", ev:(m,t,o,kind) => `${m}분 — ${t}팀이 ${o} ${kind === "INHIBITOR" ? "파괴" : "처치"}`,
+   role:{TOP:"탑",JUNGLE:"정글",MIDDLE:"미드",BOTTOM:"원딜",UTILITY:"서포터"},
+   obj:{FIRE_DRAGON:"화염 드래곤",EARTH_DRAGON:"대지 드래곤",WATER_DRAGON:"바다 드래곤",AIR_DRAGON:"바람 드래곤",HEXTECH_DRAGON:"마법공학 드래곤",CHEMTECH_DRAGON:"화학공학 드래곤",ELDER_DRAGON:"장로 드래곤",BARON_NASHOR:"내셔 남작",INHIBITOR:"억제기",RIFTHERALD:"협곡의 전령",HORDE:"공허 유충",ATAKHAN:"아타칸"},
+   shareTxt:(n,ok,ai,st) => `15분 — 누가 이겼을까? #${n} ${ok} AI ${ai} 연속 ${st}`, sharePractice:ok => `15분 — 누가 이겼을까? (연습) ${ok}`,
+   foot:"프로 선수 계정과 KR·EUW 챌린저·그랜드마스터 랭크 게임에서 출제합니다. AI는 약 2만 2천 게임의 데이터로 만들었으며, 15:00 시점의 상황으로 승패를 73% 맞힙니다. 그 AI도 반반에 가깝다고 보는 게임만 출제합니다. 다른 플레이어의 선택과 이용 수를 세기 위해 브라우저에서 만든 익명 번호와 답만 보냅니다(이름과 IP 주소는 저장하지 않습니다)." },
+ zh: { dd:"zh_CN", title:"15分钟局面 — 谁赢了？", daily:"每日一题", free:"练习", blueTeam:"蓝色方", redTeam:"红色方", blue:"蓝", red:"红",
+   ask:"这局比赛，最后哪一方赢了？", askSub:"职业选手与高分段玩家的排位赛 / 15:00 时", pickB:"蓝色方赢", pickR:"红色方赢",
+   share:"复制结果", copied:"已复制", next:"下一题", sPlayed:"答题天数", sRate:"正确率", sStreak:"连续答对", sAI:"赢过 AI 的天数",
+   gold:"金币", kills:"击杀", towers:"防御塔", plates:"镀层", drakes:"小龙", grubs:"虚空巢虫", xp:"经验", drakeList:"已拿小龙：", sep:"、",
+   label:n => `#${n} · 每天 0 点（日本时间）更新`, freeLabel:(o,n) => `练习模式（答对 ${o}/${n}）`,
+   ok:"答对了！", ng:"可惜，答错了", win:w => `${w}色方获胜`, mins:m => `（${m} 分钟）`,
+   final:(k,t,d,b) => `最终数据　击杀 ${k} ／ 防御塔 ${t} ／ 小龙 ${d} ／ 男爵 ${b}`,
+   crowd:(n,b,r) => `其他玩家的选择（${n} 人）　<span style="color:var(--blue)">蓝 ${b}%</span> ／ <span style="color:var(--red)">红 ${r}%</span>`,
+   ai:(b,r,hit) => `AI 预测　蓝 ${b}% ／ 红 ${r}%　<b>${hit ? "（AI 猜对了）" : "（AI 猜错了）"}</b>`,
+   after:"15 分钟之后的关键事件", ev:(m,t,o,kind) => `${m} 分　${t}色方${kind === "INHIBITOR" ? "摧毁了" : "拿下了"}${o}`,
+   role:{TOP:"上单",JUNGLE:"打野",MIDDLE:"中单",BOTTOM:"下路",UTILITY:"辅助"},
+   obj:{FIRE_DRAGON:"炼狱亚龙",EARTH_DRAGON:"山脉亚龙",WATER_DRAGON:"海洋亚龙",AIR_DRAGON:"云端亚龙",HEXTECH_DRAGON:"海克斯科技亚龙",CHEMTECH_DRAGON:"炼金科技亚龙",ELDER_DRAGON:"远古巨龙",BARON_NASHOR:"纳什男爵",INHIBITOR:"召唤水晶",RIFTHERALD:"峡谷先锋",HORDE:"虚空巢虫",ATAKHAN:"阿塔坎"},
+   shareTxt:(n,ok,ai,st) => `15分钟局面 #${n} ${ok} AI ${ai} 连续 ${st}`, sharePractice:ok => `15分钟局面（练习）${ok}`,
+   foot:"题目来自职业选手的账号，以及韩服、欧服王者·宗师段位的排位赛。AI 由约 2.2 万局比赛的数据建立，根据 15:00 时的局面判断胜负的准确率为 73%。只出连这个 AI 也觉得接近五五开的比赛。为了统计其他玩家的选择和访问量，页面只会发送浏览器里生成的匿名编号和你的答案（不保存姓名和 IP 地址）。" },
+};
 const API = "https://lol15-api.lol-daily-api.workers.dev";  // 答えを集める API（Cloudflare Workers）。空なら送らない
 const VID = localStorage.getItem("lol15vid") || (() => { const a = new Uint8Array(12); crypto.getRandomValues(a); const v = [...a].map(x => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("lol15vid", v); return v; })();
 const post = (path, body) => API ? fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null) : Promise.resolve(null);
 const START = Date.UTC(2026,11,12,15,0,0);  // 2026-12-13 0:00 日本時間 = #1
-let P = [], cur = null, mode = "daily", ddv = "15.1.1", JA = {};
+const pickLang = () => { const q = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("lol15lang"), n = (navigator.language || "ja").slice(0, 2);
+  return [q, s, n].find(x => x && I18N[x]) || "en"; };
+let L = pickLang(), T = I18N[L], P = [], cur = null, mode = "daily", ddv = "15.1.1", NAMES = {}, lastPick = null, crowdData = null;
 const $ = id => document.getElementById(id);
 const S = () => JSON.parse(localStorage.getItem("lol15") || '{"days":{},"free":{"n":0,"ok":0}}');
 const save = s => localStorage.setItem("lol15", JSON.stringify(s));
 const dayNo = () => Math.floor((Date.now() - START) / 86400000) + 1;
 const fmtK = g => (g / 1000).toFixed(1) + "k";
+const sideName = w => w === "b" ? T.blue : T.red;
 
 function icon(ch) { return `https://ddragon.leagueoflegends.com/cdn/${ddv}/img/champion/${ch}.png`; }
+function loadNames() { return fetch(`https://ddragon.leagueoflegends.com/cdn/${ddv}/data/${T.dd}/champion.json`).then(r => r.json()).then(j => { NAMES = {}; for (const k in j.data) NAMES[k] = j.data[k].name; }).catch(() => { NAMES = {}; }); }
+function staticText() {
+  document.documentElement.lang = L; document.title = T.title; $("lang").value = L;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = T[e.dataset.t]; });
+}
 function team(t, side) {
   const ps = cur.players.filter(p => p.team === (side === "b" ? 100 : 200));
   $(side + "P").innerHTML = ps.map(p => `<div class="p"><img src="${icon(p.champ)}" alt="" onerror="this.style.visibility='hidden'">
-     <div class="n">${JA[p.champ] || p.champ}<br><small>${ROLE[p.role] || p.role} ・ Lv${p.level}</small></div>
+     <div class="n">${NAMES[p.champ] || p.champ}<br><small>${T.role[p.role] || p.role || "?"} ・ Lv${p.level}</small></div>
      <div class="s"><b>${p.k}/${p.d}/${p.a}</b><br>${fmtK(p.gold)} ・ CS ${p.cs}</div></div>`).join("");
-  $(side + "T").innerHTML = `<div><b>${t.kills}</b>キル</div><div><b>${t.towers}</b>タワー</div><div><b>${t.plates}</b>プレート</div>
-     <div><b>${t.drakes.length}</b>ドラゴン</div><div><b>${t.grubs}</b>グラブ</div><div><b>${(t.xp/1000).toFixed(1)}k</b>経験値</div>`;
-  $(side + "D").textContent = t.drakes.length ? "ドラゴン: " + t.drakes.map(d => DRAKE[d] || d).join("・") : "";
-  $(side + "Gold").textContent = "ゴールド " + fmtK(t.gold);
+  $(side + "T").innerHTML = `<div><b>${t.kills}</b>${T.kills}</div><div><b>${t.towers}</b>${T.towers}</div><div><b>${t.plates}</b>${T.plates}</div>
+     <div><b>${t.drakes.length}</b>${T.drakes}</div><div><b>${t.grubs}</b>${T.grubs}</div><div><b>${(t.xp/1000).toFixed(1)}k</b>${T.xp}</div>`;
+  $(side + "D").textContent = t.drakes.length ? T.drakeList + t.drakes.map(d => T.obj[d] || d).join(T.sep) : "";
+  $(side + "Gold").textContent = `${T.gold} ${fmtK(t.gold)}`;
 }
-function show(p, label) {
-  cur = p; $("label").textContent = label;
+function setLabel() { const s = S(); $("label").textContent = mode === "daily" ? T.label(dayNo()) : T.freeLabel(s.free.ok, s.free.n); }
+function show(p) {
+  cur = p; lastPick = null; crowdData = null; setLabel();
   team(p.blue, "b"); team(p.red, "r");
   $("rev").style.display = "none"; $("pickB").disabled = $("pickR").disabled = false;
-  const s = S(), d = s.days[dayNo()];
+  const d = S().days[dayNo()];
   if (mode === "daily" && d) reveal(d.pick, false);
 }
-function reveal(pick, record) {
-  const p = cur, win = p.blue_win ? "b" : "r", ok = pick === win, aiPick = p.p_blue > 0.5 ? "b" : "r", aiOk = aiPick === win;
-  $("pickB").disabled = $("pickR").disabled = true;
-  $("verdict").innerHTML = ok ? '<span class="ok">正解！</span>' : '<span class="ng">はずれ</span>';
-  $("result").innerHTML = `勝ったのは <b style="color:var(--${win === "b" ? "blue" : "red"})">${win === "b" ? "青" : "赤"}</b>（試合時間 ${Math.floor(p.dur/60)}分）。最後は キル ${p.final.blue.champion}–${p.final.red.champion}・タワー ${p.final.blue.tower}–${p.final.red.tower}・ドラゴン ${p.final.blue.dragon}–${p.final.red.dragon}・バロン ${p.final.blue.baron}–${p.final.red.baron}`;
+function showCrowd() {
+  const c = crowdData; $("crowd").innerHTML = "";
+  if (!c || c.b === undefined) return; const n = c.b + c.r; if (!n) return;
+  const pb = Math.round(100 * c.b / n); $("crowd").innerHTML = T.crowd(n, pb, 100 - pb);
+}
+function revealText() {
+  const p = cur, pick = lastPick, win = p.blue_win ? "b" : "r", ok = pick === win, aiOk = (p.p_blue > 0.5 ? "b" : "r") === win, f = p.final;
+  $("verdict").innerHTML = ok ? `<span class="ok">${T.ok}</span>` : `<span class="ng">${T.ng}</span>`;
+  $("result").innerHTML = `<b style="color:var(--${win === "b" ? "blue" : "red"})">${T.win(sideName(win))}</b>${T.mins(Math.floor(p.dur / 60))}<br>` +
+    T.final(`${f.blue.champion}-${f.red.champion}`, `${f.blue.tower}-${f.red.tower}`, `${f.blue.dragon}-${f.red.dragon}`, `${f.blue.baron}-${f.red.baron}`);
   const pb = Math.round(p.p_blue * 100);
-  $("aiTxt").innerHTML = `青 ${pb}% ・ 赤 ${100 - pb}% → AI は<b>${aiOk ? "当たり" : "はずれ"}</b>`;
-  $("aiBar").style.width = pb + "%";
-  $("tl").innerHTML = p.after.length ? "15分の後:<br>" + p.after.map(e => `${e[0].toFixed(0)}分 <span class="${e[1] === 100 ? "bl" : "rd"}">${e[1] === 100 ? "青" : "赤"}</span> が ${DRAKE[e[2]] || e[2]}`).join("<br>") : "";
+  $("aiTxt").innerHTML = T.ai(pb, 100 - pb, aiOk); $("aiBar").style.width = pb + "%";
+  $("tl").innerHTML = p.after.length ? `<b>${T.after}</b><br>` + p.after.map(e => {
+      const t = e[1] === 100 ? "b" : "r";
+      return T.ev(Math.round(e[0]), `<span class="${t === "b" ? "bl" : "rd"}">${sideName(t)}</span>`, T.obj[e[2]] || e[2], e[2]); }).join("<br>") : "";
+  showCrowd();
+  $("share").onclick = () => {
+    const txt = mode === "daily" ? `${T.shareTxt(dayNo(), ok ? "✅" : "❌", aiOk ? "✅" : "❌", streak())}\n${location.origin + location.pathname}` : T.sharePractice(ok ? "✅" : "❌");
+    navigator.clipboard.writeText(txt).then(() => { $("share").textContent = T.copied; setTimeout(() => $("share").textContent = T.share, 1500); });
+  };
+  return { ok, aiOk };
+}
+function reveal(pick, record) {
+  lastPick = pick;
+  $("pickB").disabled = $("pickR").disabled = true;
+  const { ok, aiOk } = revealText();
   $("rev").style.display = "block"; $("next").style.display = mode === "free" ? "inline-block" : "none";
-  $("crowd").textContent = "";
-  const showCrowd = c => { if (!c || c.b === undefined) return; const n = c.b + c.r; if (!n) return;
-    const pb2 = Math.round(100 * c.b / n); $("crowd").innerHTML = `みんなの答え（${n}人）: <span style="color:var(--blue)">青 ${pb2}%</span> ・ <span style="color:var(--red)">赤 ${100 - pb2}%</span>`; };
-  if (record) post("/vote", { vid: VID, pid: p.id, pick, ok, mode }).then(showCrowd);
-  else if (API) fetch(API + "/votes?pid=" + p.id).then(r => r.json()).then(showCrowd).catch(() => {});
-  const s = S();
+  if (record) post("/vote", { vid: VID, pid: cur.id, pick, ok, mode }).then(c => { crowdData = c; showCrowd(); });
+  else if (API) fetch(API + "/votes?pid=" + cur.id).then(r => r.json()).then(c => { crowdData = c; showCrowd(); }).catch(() => {});
   if (record) {
+    const s = S();
     if (mode === "daily") s.days[dayNo()] = { pick, ok, aiOk };
     else { s.free.n++; if (ok) s.free.ok++; }
     save(s);
   }
   stats();
-  $("share").onclick = () => {
-    const t = `15分の局面 #${dayNo()} ${ok ? "✅" : "❌"} AI ${aiOk ? "✅" : "❌"} 連続 ${streak()}\n${location.href.split("?")[0]}`;
-    navigator.clipboard.writeText(mode === "daily" ? t : `15分の局面（練習）${ok ? "✅" : "❌"}`).then(() => { $("share").textContent = "コピーしました"; setTimeout(() => $("share").textContent = "結果をコピー", 1500); });
-  };
 }
 function streak() {
   const s = S(); let n = 0, d = dayNo();
@@ -147,18 +222,24 @@ function streak() {
   return n;
 }
 function stats() {
-  const s = S(), v = Object.values(s.days);
+  const v = Object.values(S().days);
   $("sPlayed").textContent = v.length;
   $("sRate").textContent = v.length ? Math.round(100 * v.filter(x => x.ok).length / v.length) + "%" : "–";
   $("sStreak").textContent = streak();
   $("sAI").textContent = v.length ? v.filter(x => x.ok && !x.aiOk).length : "–";
 }
-function daily() { mode = "daily"; post("/hit", { vid: VID, mode: "daily" }); $("tDaily").classList.add("on"); $("tFree").classList.remove("on"); const n = dayNo(); show(P[((n - 1) % P.length + P.length) % P.length], `#${n}（日本時間 0時に入れ替わります）`); }
-function free() { mode = "free"; post("/hit", { vid: VID, mode: "free" }); $("tFree").classList.add("on"); $("tDaily").classList.remove("on"); const s = S(); show(P[Math.floor(Math.random() * P.length)], `練習（${s.free.ok}/${s.free.n} 正解）`); }
+function daily() { mode = "daily"; post("/hit", { vid: VID, mode: "daily" }); $("tDaily").classList.add("on"); $("tFree").classList.remove("on"); const n = dayNo(); show(P[((n - 1) % P.length + P.length) % P.length]); }
+function free() { mode = "free"; post("/hit", { vid: VID, mode: "free" }); $("tFree").classList.add("on"); $("tDaily").classList.remove("on"); show(P[Math.floor(Math.random() * P.length)]); }
+// 言語を変えても、解いている問題と答えはそのまま。文言とチャンピオン名だけ入れ替える
+$("lang").onchange = () => {
+  L = $("lang").value; T = I18N[L]; localStorage.setItem("lol15lang", L); staticText();
+  loadNames().then(() => { if (!cur) return; setLabel(); team(cur.blue, "b"); team(cur.red, "r"); if (lastPick) revealText(); });
+};
 $("pickB").onclick = () => reveal("b", true); $("pickR").onclick = () => reveal("r", true);
 $("tDaily").onclick = daily; $("tFree").onclick = free; $("next").onclick = free;
+staticText();
 Promise.all([fetch("puzzles.json").then(r => r.json()), fetch("https://ddragon.leagueoflegends.com/api/versions.json").then(r => r.json()).catch(() => [ddv])])
-  .then(([p, v]) => { P = p; ddv = v[0]; return fetch(`https://ddragon.leagueoflegends.com/cdn/${ddv}/data/ja_JP/champion.json`).then(r => r.json()).then(j => { for (const k in j.data) JA[k] = j.data[k].name; }).catch(() => {}); })
+  .then(([p, v]) => { P = p; ddv = v[0]; return loadNames(); })
   .then(() => { daily(); stats(); });
 </script>
 </body>
