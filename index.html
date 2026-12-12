@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>15分の局面 — どっちが勝つ？</title>
+<style>
+  :root { --bg:#0f1420; --card:#182033; --line:#2a3550; --text:#e8ecf4; --sub:#9aa6bf; --blue:#4a8cff; --red:#ff5a5a; --ok:#3ccf8e; --ng:#ff6b6b; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; }
+  header { max-width:880px; margin:0 auto; padding:18px 16px 4px; display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; }
+  h1 { font-size:20px; margin:0; }
+  .sub { color:var(--sub); font-size:13px; }
+  main { max-width:880px; margin:0 auto; padding:8px 16px 40px; }
+  .tabs button { background:none; border:1px solid var(--line); color:var(--sub); padding:6px 12px; border-radius:16px; cursor:pointer; margin-left:4px; }
+  .tabs button.on { color:var(--text); border-color:var(--text); }
+  .teams { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .team { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:12px; }
+  .team.blue { border-top:3px solid var(--blue); } .team.red { border-top:3px solid var(--red); }
+  .team h2 { margin:0 0 8px; font-size:15px; display:flex; justify-content:space-between; }
+  .p { display:grid; grid-template-columns:36px 1fr auto; gap:8px; align-items:center; padding:4px 0; border-bottom:1px solid var(--line); font-size:13px; }
+  .p:last-child { border-bottom:none; }
+  .p img { width:36px; height:36px; border-radius:6px; background:#000; }
+  .p .n { line-height:1.25; } .p .n small { color:var(--sub); }
+  .p .s { text-align:right; color:var(--sub); font-variant-numeric:tabular-nums; }
+  .p .s b { color:var(--text); font-weight:600; }
+  .tot { margin-top:8px; display:grid; grid-template-columns:repeat(3,1fr); gap:6px; font-size:12px; }
+  .tot div { background:#111829; border-radius:8px; padding:6px; text-align:center; }
+  .tot b { display:block; font-size:15px; }
+  .drakes { margin-top:6px; font-size:12px; color:var(--sub); min-height:16px; }
+  .ask { text-align:center; margin:18px 0 6px; font-size:16px; }
+  .btns { display:flex; gap:12px; justify-content:center; }
+  .btns button { font-size:16px; padding:12px 26px; border-radius:10px; border:none; cursor:pointer; color:#fff; font-weight:600; }
+  .btns .b { background:var(--blue); } .btns .r { background:var(--red); }
+  .btns button:disabled { opacity:.35; cursor:default; }
+  .reveal { margin-top:16px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; display:none; }
+  .verdict { font-size:20px; font-weight:700; margin-bottom:6px; }
+  .ok { color:var(--ok); } .ng { color:var(--ng); }
+  .bar { height:12px; border-radius:6px; background:var(--red); overflow:hidden; margin:6px 0 2px; }
+  .bar > div { height:100%; background:var(--blue); }
+  .timeline { font-size:13px; color:var(--sub); margin-top:10px; line-height:1.7; }
+  .timeline .bl { color:var(--blue); } .timeline .rd { color:var(--red); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .row button { background:#24304a; color:var(--text); border:1px solid var(--line); padding:8px 14px; border-radius:8px; cursor:pointer; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:16px; }
+  .stats div { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px; text-align:center; font-size:12px; color:var(--sub); }
+  .stats b { display:block; font-size:20px; color:var(--text); }
+  footer { max-width:880px; margin:0 auto; padding:0 16px 30px; color:var(--sub); font-size:11px; line-height:1.6; }
+  @media (max-width:640px) { .teams { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<header>
+  <div><h1>15分の局面 — どっちが勝つ？</h1><div class="sub" id="label"></div></div>
+  <div class="tabs"><button id="tDaily" class="on">今日の1問</button><button id="tFree">練習</button></div>
+</header>
+<main>
+  <div class="teams">
+    <div class="team blue"><h2><span>青チーム</span><span id="bGold"></span></h2><div id="bP"></div><div class="tot" id="bT"></div><div class="drakes" id="bD"></div></div>
+    <div class="team red"><h2><span>赤チーム</span><span id="rGold"></span></h2><div id="rP"></div><div class="tot" id="rT"></div><div class="drakes" id="rD"></div></div>
+  </div>
+  <div class="ask">この試合、勝ったのはどっち？<div class="sub" style="margin-top:4px">プロ選手・上位帯プレイヤーのランク戦 / 15:00 時点</div></div>
+  <div class="btns"><button class="b" id="pickB">青が勝つ</button><button class="r" id="pickR">赤が勝つ</button></div>
+  <div class="reveal" id="rev">
+    <div class="verdict" id="verdict"></div>
+    <div id="result"></div>
+    <div style="margin-top:10px;font-size:13px">AI の読み（15分の数字から）: <span id="aiTxt"></span></div>
+    <div class="bar"><div id="aiBar"></div></div>
+    <div class="sub" style="display:flex;justify-content:space-between"><span>青</span><span>赤</span></div>
+    <div class="timeline" id="tl"></div>
+    <div class="row"><button id="share">結果をコピー</button><button id="next" style="display:none">次の問題</button></div>
+  </div>
+  <div class="stats">
+    <div><b id="sPlayed">0</b>解いた日</div><div><b id="sRate">–</b>正解率</div><div><b id="sStreak">0</b>連続正解</div><div><b id="sAI">–</b>AI に勝った日</div>
+  </div>
+</main>
+<footer>
+  プロ選手のアカウントや、KR・EUW のチャレンジャー・グランドマスター帯のランク戦から出題しています。AI の予想は約 2 万 2 千試合分のデータから作ったもので、15:00 時点の勝敗を 73% 当てます。<br>
+  出題するのは、その AI でも五分五分に近い試合だけです。<br>
+  This site isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+</footer>
+<script>
+const ROLE = {TOP:"トップ",JUNGLE:"ジャングル",MIDDLE:"ミッド",BOTTOM:"ボット",UTILITY:"サポート","":"?"};
+const DRAKE = {FIRE_DRAGON:"インファーナル",EARTH_DRAGON:"マウンテン",WATER_DRAGON:"オーシャン",AIR_DRAGON:"クラウド",HEXTECH_DRAGON:"ヘクステック",CHEMTECH_DRAGON:"ケムテック",ELDER_DRAGON:"エルダー",BARON_NASHOR:"バロン",INHIBITOR:"インヒビター",RIFTHERALD:"ヘラルド",HORDE:"ヴォイドグラブ",ATAKHAN:"アタカン"};
+const START = Date.UTC(2026,11,12,15,0,0);  // 2026-12-13 0:00 日本時間 = #1
+let P = [], cur = null, mode = "daily", ddv = "15.1.1", JA = {};
+const $ = id => document.getElementById(id);
+const S = () => JSON.parse(localStorage.getItem("lol15") || '{"days":{},"free":{"n":0,"ok":0}}');
+const save = s => localStorage.setItem("lol15", JSON.stringify(s));
+const dayNo = () => Math.floor((Date.now() - START) / 86400000) + 1;
+const fmtK = g => (g / 1000).toFixed(1) + "k";
+
+function icon(ch) { return `https://ddragon.leagueoflegends.com/cdn/${ddv}/img/champion/${ch}.png`; }
+function team(t, side) {
+  const ps = cur.players.filter(p => p.team === (side === "b" ? 100 : 200));
+  $(side + "P").innerHTML = ps.map(p => `<div class="p"><img src="${icon(p.champ)}" alt="" onerror="this.style.visibility='hidden'">
+     <div class="n">${JA[p.champ] || p.champ}<br><small>${ROLE[p.role] || p.role} ・ Lv${p.level}</small></div>
+     <div class="s"><b>${p.k}/${p.d}/${p.a}</b><br>${fmtK(p.gold)} ・ CS ${p.cs}</div></div>`).join("");
+  $(side + "T").innerHTML = `<div><b>${t.kills}</b>キル</div><div><b>${t.towers}</b>タワー</div><div><b>${t.plates}</b>プレート</div>
+     <div><b>${t.drakes.length}</b>ドラゴン</div><div><b>${t.grubs}</b>グラブ</div><div><b>${(t.xp/1000).toFixed(1)}k</b>経験値</div>`;
+  $(side + "D").textContent = t.drakes.length ? "ドラゴン: " + t.drakes.map(d => DRAKE[d] || d).join("・") : "";
+  $(side + "Gold").textContent = "ゴールド " + fmtK(t.gold);
+}
+function show(p, label) {
+  cur = p; $("label").textContent = label;
+  team(p.blue, "b"); team(p.red, "r");
+  $("rev").style.display = "none"; $("pickB").disabled = $("pickR").disabled = false;
+  const s = S(), d = s.days[dayNo()];
+  if (mode === "daily" && d) reveal(d.pick, false);
+}
+function reveal(pick, record) {
+  const p = cur, win = p.blue_win ? "b" : "r", ok = pick === win, aiPick = p.p_blue > 0.5 ? "b" : "r", aiOk = aiPick === win;
+  $("pickB").disabled = $("pickR").disabled = true;
+  $("verdict").innerHTML = ok ? '<span class="ok">正解！</span>' : '<span class="ng">はずれ</span>';
+  $("result").innerHTML = `勝ったのは <b style="color:var(--${win === "b" ? "blue" : "red"})">${win === "b" ? "青" : "赤"}</b>（試合時間 ${Math.floor(p.dur/60)}分）。最後は キル ${p.final.blue.champion}–${p.final.red.champion}・タワー ${p.final.blue.tower}–${p.final.red.tower}・ドラゴン ${p.final.blue.dragon}–${p.final.red.dragon}・バロン ${p.final.blue.baron}–${p.final.red.baron}`;
+  const pb = Math.round(p.p_blue * 100);
+  $("aiTxt").innerHTML = `青 ${pb}% ・ 赤 ${100 - pb}% → AI は<b>${aiOk ? "当たり" : "はずれ"}</b>`;
+  $("aiBar").style.width = pb + "%";
+  $("tl").innerHTML = p.after.length ? "15分の後:<br>" + p.after.map(e => `${e[0].toFixed(0)}分 <span class="${e[1] === 100 ? "bl" : "rd"}">${e[1] === 100 ? "青" : "赤"}</span> が ${DRAKE[e[2]] || e[2]}`).join("<br>") : "";
+  $("rev").style.display = "block"; $("next").style.display = mode === "free" ? "inline-block" : "none";
+  const s = S();
+  if (record) {
+    if (mode === "daily") s.days[dayNo()] = { pick, ok, aiOk };
+    else { s.free.n++; if (ok) s.free.ok++; }
+    save(s);
+  }
+  stats();
+  $("share").onclick = () => {
+    const t = `15分の局面 #${dayNo()} ${ok ? "✅" : "❌"} AI ${aiOk ? "✅" : "❌"} 連続 ${streak()}\n${location.href.split("?")[0]}`;
+    navigator.clipboard.writeText(mode === "daily" ? t : `15分の局面（練習）${ok ? "✅" : "❌"}`).then(() => { $("share").textContent = "コピーしました"; setTimeout(() => $("share").textContent = "結果をコピー", 1500); });
+  };
+}
+function streak() {
+  const s = S(); let n = 0, d = dayNo();
+  if (!s.days[d]) d--;
+  while (s.days[d] && s.days[d].ok) { n++; d--; }
+  return n;
+}
+function stats() {
+  const s = S(), v = Object.values(s.days);
+  $("sPlayed").textContent = v.length;
+  $("sRate").textContent = v.length ? Math.round(100 * v.filter(x => x.ok).length / v.length) + "%" : "–";
+  $("sStreak").textContent = streak();
+  $("sAI").textContent = v.length ? v.filter(x => x.ok && !x.aiOk).length : "–";
+}
+function daily() { mode = "daily"; $("tDaily").classList.add("on"); $("tFree").classList.remove("on"); const n = dayNo(); show(P[((n - 1) % P.length + P.length) % P.length], `#${n}（日本時間 0時に入れ替わります）`); }
+function free() { mode = "free"; $("tFree").classList.add("on"); $("tDaily").classList.remove("on"); const s = S(); show(P[Math.floor(Math.random() * P.length)], `練習（${s.free.ok}/${s.free.n} 正解）`); }
+$("pickB").onclick = () => reveal("b", true); $("pickR").onclick = () => reveal("r", true);
+$("tDaily").onclick = daily; $("tFree").onclick = free; $("next").onclick = free;
+Promise.all([fetch("puzzles.json").then(r => r.json()), fetch("https://ddragon.leagueoflegends.com/api/versions.json").then(r => r.json()).catch(() => [ddv])])
+  .then(([p, v]) => { P = p; ddv = v[0]; return fetch(`https://ddragon.leagueoflegends.com/cdn/${ddv}/data/ja_JP/champion.json`).then(r => r.json()).then(j => { for (const k in j.data) JA[k] = j.data[k].name; }).catch(() => {}); })
+  .then(() => { daily(); stats(); });
+</script>
+</body>
+</html>
