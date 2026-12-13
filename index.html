@@ -65,7 +65,7 @@
 <body>
 <header>
   <div><h1 data-t="title"></h1><div class="sub" id="label"></div></div>
-  <div class="tabs"><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="ko">한국어</option><option value="zh">简体中文</option></select><button id="tDaily" class="on" data-t="daily"></button><button id="tFree" data-t="free"></button></div>
+  <div class="tabs"><select id="lang" aria-label="Language"><option value="ja">日本語</option><option value="en">English</option><option value="ko">한국어</option><option value="zh">简体中文</option></select></div>
 </header>
 <main>
   <div class="teams">
@@ -86,14 +86,14 @@
     <div class="row"><button id="share" data-t="share"></button><button id="next" style="display:none" data-t="next"></button></div>
   </div>
   <div class="stats">
-    <div><b id="sPlayed">0</b><span data-t="sPlayed"></span></div><div><b id="sRate">–</b><span data-t="sRate"></span></div><div><b id="sStreak">0</b><span data-t="sStreak"></span></div><div><b id="sAI">–</b><span data-t="sAI"></span></div>
+    <div><b id="sPlayed">0</b><span data-t="sPlayed"></span></div><div><b id="sRate">–</b><span data-t="sRate"></span></div><div><b id="sStreak">0</b><span data-t="sStreak"></span></div><div><b id="sBest">0</b><span data-t="sBest"></span></div>
   </div>
   <div class="board">
     <div class="bhead"><h2 data-t="board"></h2><div class="btabs"><button id="bAll" class="on" data-t="bAll"></button><button id="bWeek" data-t="bWeek"></button></div></div>
     <div class="sub" id="bInfo"></div>
     <div id="bMe" class="bme"></div>
     <div class="nameRow"><input id="nameIn" maxlength="16"><button id="nameBtn" data-t="nameSave"></button><span id="nameMsg" class="sub"></span></div>
-    <table><thead><tr><th data-t="bRank"></th><th data-t="bName"></th><th data-t="bCorrect"></th><th data-t="bPlayed"></th></tr></thead><tbody id="bBody"></tbody></table>
+    <table><thead><tr><th data-t="bRank"></th><th data-t="bName"></th><th data-t="bScore"></th><th data-t="bCorrect"></th></tr></thead><tbody id="bBody"></tbody></table>
     <div class="sub" data-t="bNote" style="margin-top:6px"></div>
   </div>
 </main>
@@ -117,7 +117,8 @@ const I18N = {
    role:{TOP:"トップ",JUNGLE:"ジャングル",MIDDLE:"ミッド",BOTTOM:"ボット",UTILITY:"サポート"},
    obj:{FIRE_DRAGON:"インファーナル・ドラゴン",EARTH_DRAGON:"マウンテン・ドラゴン",WATER_DRAGON:"オーシャン・ドラゴン",AIR_DRAGON:"クラウド・ドラゴン",HEXTECH_DRAGON:"ヘクステック・ドラゴン",CHEMTECH_DRAGON:"ケムテック・ドラゴン",ELDER_DRAGON:"エルダー・ドラゴン",BARON_NASHOR:"バロン",INHIBITOR:"インヒビター",RIFTHERALD:"リフトヘラルド",HORDE:"ヴォイドグラブ",ATAKHAN:"アタカン"},
    shareTxt:(n,ok,ai,st) => `15分の局面 #${n} ${ok} AI ${ai} 連続 ${st}`, sharePractice:ok => `15分の局面（練習）${ok}`,
-   foot:"プロ選手のアカウントや、KR・EUW のチャレンジャー・グランドマスター帯のランク戦から出題しています。AI の予想は約 2 万 2 千試合分のデータから作ったもので、15:00 時点の勝敗を 73% 当てます。出題するのは、その AI でも五分五分に近い試合だけです。「みんなの予想」と利用の数を数えるため、ブラウザに作った匿名の番号と答えだけを送ります（名前や IP アドレスは保存しません）。" },
+   sPlayed:"解いた問題", sStreak:"連続正解", sBest:"最高連続", bScore:"得点", bCorrect:"正解 / 挑戦", label:n => `全 ${n.toLocaleString()} 問から出題`, done:"全部の問題を解きました！", bNote:"得点は 正解数 − 不正解数 です。あてずっぽうだと 0 前後になります。同じ問題は 1 回だけ数えます。", bMe:(r,s,c,n) => r ? `あなたは ${r} 位（得点 ${s}、${n} 問中 ${c} 問正解）` : "まだ答えていません", shareTxt:(c,n,st) => `15分の局面で ${n}問中${c}問正解（連続 ${st}）`, 
+   foot:"プロ選手のアカウントや、KR・EUW のチャレンジャー・グランドマスター帯のランク戦から出題しています。AI の予想は約 2 万 2 千試合分のデータから作ったもので、15:00 時点の勝敗を 73% 当てます。出題するのは、その AI でも五分五分に近い試合だけです。ランキングと「みんなの予想」と利用の数を数えるため、ブラウザに作った匿名の番号と答えだけを送ります（名前や IP アドレスは保存しません）。" },
  en: { dd:"en_US", board:"Leaderboard", bAll:"All time", bWeek:"Last 7 days", bRank:"#", bName:"Name", bCorrect:"Correct", bPlayed:"Played", bEmpty:"No one here yet. Set a name and be the first.", bMe:(r,c,n) => r ? `You are #${r} (${c} of ${n} correct)` : "You haven't answered a daily game yet", nameHint:"Name for the leaderboard (max 16)", nameSave:"Save", nameSaved:"Saved", bNote:"Score = correct answers on the daily game. Practice doesn't count.", err:"Couldn't reach the server. Please try again.", bPlayers:n => `${n} players`, title:"15:00 — Who Won?", daily:"Daily", free:"Practice", blueTeam:"Blue Team", redTeam:"Red Team", blue:"Blue", red:"Red",
    ask:"Which team won this game?", askSub:"Ranked games from pro players and high-elo accounts / at 15:00", pickB:"Blue wins", pickR:"Red wins",
    share:"Copy result", copied:"Copied!", next:"Next game", sPlayed:"Days played", sRate:"Accuracy", sStreak:"Streak", sAI:"Days you beat the AI",
@@ -131,6 +132,7 @@ const I18N = {
    role:{TOP:"Top",JUNGLE:"Jungle",MIDDLE:"Mid",BOTTOM:"Bot",UTILITY:"Support"},
    obj:{FIRE_DRAGON:"Infernal Drake",EARTH_DRAGON:"Mountain Drake",WATER_DRAGON:"Ocean Drake",AIR_DRAGON:"Cloud Drake",HEXTECH_DRAGON:"Hextech Drake",CHEMTECH_DRAGON:"Chemtech Drake",ELDER_DRAGON:"Elder Dragon",BARON_NASHOR:"Baron Nashor",INHIBITOR:"Inhibitor",RIFTHERALD:"Rift Herald",HORDE:"Voidgrubs",ATAKHAN:"Atakhan"},
    shareTxt:(n,ok,ai,st) => `15:00 Who Won? #${n} ${ok} AI ${ai} Streak ${st}`, sharePractice:ok => `15:00 Who Won? (practice) ${ok}`,
+   sPlayed:"Answered", sStreak:"Streak", sBest:"Best streak", bScore:"Score", bCorrect:"Correct / Played", label:n => `${n.toLocaleString()} games in the pool`, done:"You've answered every game!", bNote:"Score = correct − wrong. Random guessing averages around 0. Each game counts once.", bMe:(r,s,c,n) => r ? `You are #${r} (score ${s}, ${c} of ${n} correct)` : "You haven't answered yet", shareTxt:(c,n,st) => `15:00 Who Won? — ${c}/${n} correct (streak ${st})`, 
    foot:"Games come from pro players' accounts and Challenger/Grandmaster ranked games on KR and EUW. The AI was built from about 22,000 games and picks the winner from the 15:00 state 73% of the time. We only show games the AI considers close to a coin flip. To count players' picks and visits, the page sends only a random anonymous ID created in your browser and your answer (no names or IP addresses are stored)." },
  ko: { dd:"ko_KR", board:"랭킹", bAll:"전체", bWeek:"최근 7일", bRank:"순위", bName:"이름", bCorrect:"정답", bPlayed:"도전", bEmpty:"아직 아무도 없습니다. 이름을 등록하고 첫 번째가 되어 보세요.", bMe:(r,c,n) => r ? `내 순위 ${r}위 (${n}문제 중 ${c}문제 정답)` : "아직 오늘의 문제를 풀지 않았습니다", nameHint:"랭킹에 표시할 이름 (최대 16자)", nameSave:"등록", nameSaved:"등록했습니다", bNote:"점수는 '오늘의 문제' 정답 수입니다. 연습은 포함되지 않습니다.", err:"서버에 연결하지 못했습니다. 다시 눌러 주세요.", bPlayers:n => `참가 ${n}명`, title:"15분 — 누가 이겼을까?", daily:"오늘의 문제", free:"연습", blueTeam:"블루팀", redTeam:"레드팀", blue:"블루", red:"레드",
    ask:"이 게임, 어느 팀이 이겼을까요?", askSub:"프로 선수·상위권 플레이어의 랭크 게임 / 15:00 기준", pickB:"블루 승", pickR:"레드 승",
@@ -145,6 +147,7 @@ const I18N = {
    role:{TOP:"탑",JUNGLE:"정글",MIDDLE:"미드",BOTTOM:"원딜",UTILITY:"서포터"},
    obj:{FIRE_DRAGON:"화염 드래곤",EARTH_DRAGON:"대지 드래곤",WATER_DRAGON:"바다 드래곤",AIR_DRAGON:"바람 드래곤",HEXTECH_DRAGON:"마법공학 드래곤",CHEMTECH_DRAGON:"화학공학 드래곤",ELDER_DRAGON:"장로 드래곤",BARON_NASHOR:"내셔 남작",INHIBITOR:"억제기",RIFTHERALD:"협곡의 전령",HORDE:"공허 유충",ATAKHAN:"아타칸"},
    shareTxt:(n,ok,ai,st) => `15분 — 누가 이겼을까? #${n} ${ok} AI ${ai} 연속 ${st}`, sharePractice:ok => `15분 — 누가 이겼을까? (연습) ${ok}`,
+   sPlayed:"푼 문제", sStreak:"연속 정답", sBest:"최고 연속", bScore:"점수", bCorrect:"정답 / 도전", label:n => `전체 ${n.toLocaleString()}문제에서 출제`, done:"모든 문제를 풀었습니다!", bNote:"점수 = 정답 수 − 오답 수. 찍으면 0 근처가 됩니다. 같은 문제는 한 번만 셉니다.", bMe:(r,s,c,n) => r ? `내 순위 ${r}위 (점수 ${s}, ${n}문제 중 ${c}문제 정답)` : "아직 답하지 않았습니다", shareTxt:(c,n,st) => `15분 — 누가 이겼을까? ${n}문제 중 ${c}문제 정답 (연속 ${st})`, 
    foot:"프로 선수 계정과 KR·EUW 챌린저·그랜드마스터 랭크 게임에서 출제합니다. AI는 약 2만 2천 게임의 데이터로 만들었으며, 15:00 시점의 상황으로 승패를 73% 맞힙니다. 그 AI도 반반에 가깝다고 보는 게임만 출제합니다. 다른 플레이어의 선택과 이용 수를 세기 위해 브라우저에서 만든 익명 번호와 답만 보냅니다(이름과 IP 주소는 저장하지 않습니다)." },
  zh: { dd:"zh_CN", board:"排行榜", bAll:"总榜", bWeek:"近 7 天", bRank:"排名", bName:"名字", bCorrect:"答对", bPlayed:"参与", bEmpty:"还没有人上榜。登记名字，成为第一人吧。", bMe:(r,c,n) => r ? `你排第 ${r} 名（${n} 题中答对 ${c} 题）` : "你还没有回答每日一题", nameHint:"排行榜上显示的名字（最多 16 字）", nameSave:"登记", nameSaved:"已登记", bNote:"得分为「每日一题」的答对数，练习不计分。", err:"连接服务器失败，请再点一次。", bPlayers:n => `共 ${n} 人参与`, title:"15分钟局面 — 谁赢了？", daily:"每日一题", free:"练习", blueTeam:"蓝色方", redTeam:"红色方", blue:"蓝", red:"红",
    ask:"这局比赛，最后哪一方赢了？", askSub:"职业选手与高分段玩家的排位赛 / 15:00 时", pickB:"蓝色方赢", pickR:"红色方赢",
@@ -159,19 +162,18 @@ const I18N = {
    role:{TOP:"上单",JUNGLE:"打野",MIDDLE:"中单",BOTTOM:"下路",UTILITY:"辅助"},
    obj:{FIRE_DRAGON:"炼狱亚龙",EARTH_DRAGON:"山脉亚龙",WATER_DRAGON:"海洋亚龙",AIR_DRAGON:"云端亚龙",HEXTECH_DRAGON:"海克斯科技亚龙",CHEMTECH_DRAGON:"炼金科技亚龙",ELDER_DRAGON:"远古巨龙",BARON_NASHOR:"纳什男爵",INHIBITOR:"召唤水晶",RIFTHERALD:"峡谷先锋",HORDE:"虚空巢虫",ATAKHAN:"阿塔坎"},
    shareTxt:(n,ok,ai,st) => `15分钟局面 #${n} ${ok} AI ${ai} 连续 ${st}`, sharePractice:ok => `15分钟局面（练习）${ok}`,
+   sPlayed:"已答题数", sStreak:"连续答对", sBest:"最高连续", bScore:"得分", bCorrect:"答对 / 参与", label:n => `题库共 ${n.toLocaleString()} 题`, done:"你已经答完所有题目！", bNote:"得分 = 答对数 − 答错数。随便猜的话会在 0 左右。同一题只计一次。", bMe:(r,s,c,n) => r ? `你排第 ${r} 名（得分 ${s}，${n} 题中答对 ${c} 题）` : "你还没有答题", shareTxt:(c,n,st) => `15分钟局面：${n} 题答对 ${c} 题（连续 ${st}）`, 
    foot:"题目来自职业选手的账号，以及韩服、欧服王者·宗师段位的排位赛。AI 由约 2.2 万局比赛的数据建立，根据 15:00 时的局面判断胜负的准确率为 73%。只出连这个 AI 也觉得接近五五开的比赛。为了统计其他玩家的选择和访问量，页面只会发送浏览器里生成的匿名编号和你的答案（不保存姓名和 IP 地址）。" },
 };
 const API = "https://lol15-api.lol-daily-api.workers.dev";  // 答えを集める API（Cloudflare Workers）。空なら送らない
 const VID = localStorage.getItem("lol15vid") || (() => { const a = new Uint8Array(12); crypto.getRandomValues(a); const v = [...a].map(x => x.toString(16).padStart(2, "0")).join(""); localStorage.setItem("lol15vid", v); return v; })();
 const post = (path, body) => API ? fetch(API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null) : Promise.resolve(null);
-const START = Date.UTC(2026,11,12,15,0,0);  // 2026-12-13 0:00 日本時間 = #1
 const pickLang = () => { const q = new URLSearchParams(location.search).get("lang"), s = localStorage.getItem("lol15lang"), n = (navigator.language || "ja").slice(0, 2);
   return [q, s, n].find(x => x && I18N[x]) || "en"; };
-let L = pickLang(), T = I18N[L], P = [], cur = null, mode = "daily", ddv = "15.1.1", NAMES = {}, lastPick = null, crowdData = null;
+let L = pickLang(), T = I18N[L], TOTAL = 3401, cur = null, mode = "play", ddv = "15.1.1", NAMES = {}, lastPick = null, crowdData = null;
 const $ = id => document.getElementById(id);
-const S = () => JSON.parse(localStorage.getItem("lol15") || '{"days":{},"free":{"n":0,"ok":0}}');
-const save = s => localStorage.setItem("lol15", JSON.stringify(s));
-const dayNo = () => Math.floor((Date.now() - START) / 86400000) + 1;
+const S = () => JSON.parse(localStorage.getItem("lol15b") || '{"n":0,"ok":0,"streak":0,"best":0}');
+const save = s => localStorage.setItem("lol15b", JSON.stringify(s));
 const fmtK = g => (g / 1000).toFixed(1) + "k";
 const sideName = w => w === "b" ? T.blue : T.red;
 
@@ -191,13 +193,19 @@ function team(t, side) {
   $(side + "D").textContent = t.drakes.length ? T.drakeList + t.drakes.map(d => T.obj[d] || d).join(T.sep) : "";
   $(side + "Gold").textContent = `${T.gold} ${fmtK(t.gold)}`;
 }
-function setLabel() { const s = S(); $("label").textContent = mode === "daily" ? T.label(dayNo()) : T.freeLabel(s.free.ok, s.free.n); }
+function setLabel() { $("label").textContent = T.label(TOTAL); }
 function show(p) {
   cur = p; lastPick = null; crowdData = null; setLabel(); $("err").textContent = "";
   team(p.blue, "b"); team(p.red, "r");
   $("rev").style.display = "none"; $("pickB").disabled = $("pickR").disabled = false;
-  const d = S().days[dayNo()];
-  if (mode === "daily" && d) reveal(d.pick, false);
+}
+// 次の問題（まだ答えていない問題からサーバーが 1 問選ぶ）
+function nextQ() {
+  $("pickB").disabled = $("pickR").disabled = true;
+  return fetch(`${API}/next?vid=${VID}`).then(r => r.json()).then(d => {
+    if (d.done) { $("err").textContent = T.done; return; }
+    show(d.q); window.scrollTo({ top: 0, behavior: "smooth" });
+  }).catch(() => { $("err").textContent = T.err; $("pickB").disabled = $("pickR").disabled = false; });
 }
 function showCrowd() {
   const c = crowdData; $("crowd").innerHTML = "";
@@ -216,26 +224,22 @@ function revealText() {
       return T.ev(Math.round(e[0]), `<span class="${t === "b" ? "bl" : "rd"}">${sideName(t)}</span>`, T.obj[e[2]] || e[2], e[2]); }).join("<br>") : "";
   showCrowd();
   $("share").onclick = () => {
-    const txt = mode === "daily" ? `${T.shareTxt(dayNo(), ok ? "✅" : "❌", aiOk ? "✅" : "❌", streak())}\n${location.origin + location.pathname}` : T.sharePractice(ok ? "✅" : "❌");
+    const st = S(), txt = `${T.shareTxt(st.ok, st.n, st.streak)}\n${location.origin + location.pathname}`;
     navigator.clipboard.writeText(txt).then(() => { $("share").textContent = T.copied; setTimeout(() => $("share").textContent = T.share, 1500); });
   };
   return { ok, aiOk };
 }
 function reveal(pick, record) {
   $("pickB").disabled = $("pickR").disabled = true; $("err").textContent = "";
-  const p = cur, req = record ? post("/vote", { vid: VID, pid: p.id, pick, mode })
-    : (API ? fetch(`${API}/result?pid=${p.id}&vid=${VID}`).then(r => r.ok ? r.json() : null).catch(() => null) : Promise.resolve(null));
+  const p = cur, req = post("/vote", { vid: VID, pid: p.id, pick, mode });
   req.then(r => {
     if (cur !== p) return;
     if (!r || !r.answer) { $("pickB").disabled = $("pickR").disabled = false; if (record) $("err").textContent = T.err; return; }
     cur.ans = r.answer; lastPick = r.pick; crowdData = r.crowd;
     const { ok, aiOk } = revealText();
-    $("rev").style.display = "block"; $("next").style.display = mode === "free" ? "inline-block" : "none";
-    const s = S();
-    if (mode === "daily") s.days[dayNo()] = { pick: r.pick, ok, aiOk };
-    else if (record) { s.free.n++; if (ok) s.free.ok++; }
-    save(s); stats(); setLabel();
-    if (mode === "daily" && record) board();
+    $("rev").style.display = "block"; $("next").style.display = "inline-block";
+    const s = S(); s.n++; if (ok) { s.ok++; s.streak++; s.best = Math.max(s.best, s.streak); } else s.streak = 0;
+    save(s); stats(); board();
   });
 }
 // ランキング
@@ -246,13 +250,13 @@ function board() {
     $("bAll").classList.toggle("on", bPeriod === "all"); $("bWeek").classList.toggle("on", bPeriod === "week");
     $("bInfo").textContent = T.bPlayers(d.players);
     const me = d.me;
-    $("bMe").textContent = me ? T.bMe(me.rank, me.correct, me.played) : "";
+    $("bMe").textContent = me ? T.bMe(me.rank, me.score, me.correct, me.played) : ""; if (d.total) { TOTAL = d.total; setLabel(); }
     if (me && !$("nameIn").value) $("nameIn").value = me.name;
     const tb = $("bBody"); tb.innerHTML = "";
     if (!d.top.length) { const tr = tb.insertRow(), td = tr.insertCell(); td.colSpan = 4; td.className = "sub"; td.textContent = T.bEmpty; return; }
     for (const x of d.top) {
       const tr = tb.insertRow(); if (me && me.rank === x.rank && me.name === x.name) tr.className = "mine";
-      for (const v of [x.rank, x.name, x.correct, x.played]) tr.insertCell().textContent = v;   // 名前は文字として入れる（HTML にしない）
+      for (const v of [x.rank, x.name, (x.score > 0 ? "+" : "") + x.score, `${x.correct} / ${x.played}`]) tr.insertCell().textContent = v;   // 名前は文字として入れる（HTML にしない）
     }
   }).catch(() => {});
 }
@@ -261,32 +265,25 @@ $("nameBtn").onclick = () => {
   const name = $("nameIn").value.trim(); if (!name) return;
   post("/name", { vid: VID, name }).then(r => { if (r && r.name) { $("nameIn").value = r.name; $("nameMsg").textContent = T.nameSaved; setTimeout(() => $("nameMsg").textContent = "", 1500); board(); } else $("nameMsg").textContent = T.err; });
 };
-function streak() {
-  const s = S(); let n = 0, d = dayNo();
-  if (!s.days[d]) d--;
-  while (s.days[d] && s.days[d].ok) { n++; d--; }
-  return n;
-}
 function stats() {
-  const v = Object.values(S().days);
-  $("sPlayed").textContent = v.length;
-  $("sRate").textContent = v.length ? Math.round(100 * v.filter(x => x.ok).length / v.length) + "%" : "–";
-  $("sStreak").textContent = streak();
-  $("sAI").textContent = v.length ? v.filter(x => x.ok && !x.aiOk).length : "–";
+  const s = S();
+  $("sPlayed").textContent = s.n;
+  $("sRate").textContent = s.n ? Math.round(100 * s.ok / s.n) + "%" : "–";
+  $("sStreak").textContent = s.streak;
+  $("sBest").textContent = s.best;
 }
-function daily() { mode = "daily"; post("/hit", { vid: VID, mode: "daily" }); $("tDaily").classList.add("on"); $("tFree").classList.remove("on"); const n = dayNo(); show(P[((n - 1) % P.length + P.length) % P.length]); }
-function free() { mode = "free"; post("/hit", { vid: VID, mode: "free" }); $("tFree").classList.add("on"); $("tDaily").classList.remove("on"); show(P[Math.floor(Math.random() * P.length)]); }
 // 言語を変えても、解いている問題と答えはそのまま。文言とチャンピオン名だけ入れ替える
 $("lang").onchange = () => {
   L = $("lang").value; T = I18N[L]; localStorage.setItem("lol15lang", L); staticText();
   loadNames().then(() => { if (!cur) return; setLabel(); team(cur.blue, "b"); team(cur.red, "r"); if (lastPick && cur.ans) revealText(); board(); });
 };
 $("pickB").onclick = () => reveal("b", true); $("pickR").onclick = () => reveal("r", true);
-$("tDaily").onclick = daily; $("tFree").onclick = free; $("next").onclick = free;
+$("next").onclick = nextQ;
 staticText();
-Promise.all([fetch("puzzles.json").then(r => r.json()), fetch("https://ddragon.leagueoflegends.com/api/versions.json").then(r => r.json()).catch(() => [ddv])])
-  .then(([p, v]) => { P = p; ddv = v[0]; return loadNames(); })
-  .then(() => { daily(); stats(); board(); });
+post("/hit", { vid: VID, mode: "play" });
+fetch("https://ddragon.leagueoflegends.com/api/versions.json").then(r => r.json()).catch(() => [ddv])
+  .then(v => { ddv = v[0]; return loadNames(); })
+  .then(() => { nextQ(); stats(); board(); });
 </script>
 </body>
 </html>
